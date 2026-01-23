@@ -28,23 +28,22 @@ export interface DeviceEvents {
  * Device class for controlling a Gree HVAC device
  * Emits events for state changes and binding
  */
+export interface DeviceOptions {
+  timeout?: number
+  bindTimeout?: number
+}
+
 export class Device extends UdpProtocol {
-  private deviceInfo: DeviceInfo
+  protected deviceInfo: DeviceInfo
   private properties: Record<string, unknown> = {}
   private dirtyProperties: Set<string> = new Set()
   private bindTimeout: number
-  private isBound = false
+  protected isBound = false
   private hid?: string
   private version?: string
   private checkVersion = true
 
-  constructor(
-    deviceInfo: DeviceInfo,
-    options?: {
-      timeout?: number
-      bindTimeout?: number
-    }
-  ) {
+  constructor(deviceInfo: DeviceInfo, options?: DeviceOptions) {
     super(options?.timeout ?? 120000)
     this.deviceInfo = deviceInfo
     this.bindTimeout = options?.bindTimeout ?? 10000
@@ -371,8 +370,9 @@ export class Device extends UdpProtocol {
       uid: 0,
       tcid: this.deviceInfo.mac,
       pack: {
-        t: Command.Bind,
+        cid: this.deviceInfo.mac,  // Required for newer devices
         mac: this.deviceInfo.mac,
+        t: Command.Bind,
         uid: 0,
       },
     }
@@ -407,10 +407,10 @@ export class Device extends UdpProtocol {
       uid: 0,
       tcid: this.deviceInfo.mac,
       pack: {
-        t: Command.Cmd,
-        mac: this.deviceInfo.mac,
         opt: Object.keys(props),
         p: Object.values(props),
+        t: Command.Cmd,
+        sub: this.deviceInfo.mac,  // Required for sub-units and some devices
       },
     }
   }

@@ -1,4 +1,5 @@
 import type { RemoteInfo } from 'node:dgram'
+import { setTimeout } from 'node:timers/promises'
 import { UdpProtocol, Command, type NetworkMessage } from './network/protocol.js'
 import { CipherV1 } from './crypto/cipher-v1.js'
 import { getBroadcastAddresses } from './network/network-utils.js'
@@ -7,11 +8,13 @@ import { createDeviceInfo, deviceInfoEquals, type DeviceInfo } from '../domain/d
 /**
  * Discovery events
  */
+/* eslint-disable no-unused-vars */
 export interface DiscoveryEvents {
   deviceFound: (deviceInfo: DeviceInfo) => void
   deviceUpdate: (deviceInfo: DeviceInfo) => void
   error: (error: Error) => void
 }
+/* eslint-enable no-unused-vars */
 
 /**
  * Discovery class for finding Gree devices on the network
@@ -61,7 +64,7 @@ export class Discovery extends UdpProtocol {
         // Note: scan message should NOT be encrypted (no pack field)
         await this.send(scanMessage, addr, Discovery.SCAN_PORT)
         // Small delay between broadcasts
-        await new Promise((resolve) => setTimeout(resolve, 50))
+        await setTimeout(50)
       } catch (error) {
         this.emit('error', new Error(`Failed to send to ${addr}: ${error}`))
       }
@@ -69,7 +72,7 @@ export class Discovery extends UdpProtocol {
 
     // Wait for responses if requested
     if (waitFor && waitFor > 0) {
-      await new Promise((resolve) => setTimeout(resolve, waitFor * 1000))
+      await setTimeout(waitFor * 1000)
     }
 
     return this.getDevices()

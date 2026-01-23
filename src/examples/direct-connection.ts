@@ -14,7 +14,7 @@ async function main(): Promise<void> {
   // You can find it in:
   // - Gree+ app (device settings)
   // - Your router's connected devices list
-  const DEVICE_IP = '192.168.68.116' // <-- CHANGE THIS!
+  const DEVICE_IP = '192.168.68.113' // <-- CHANGE THIS!
 
   if (DEVICE_IP.includes('XXX')) {
     console.error('❌ Please edit this file and set DEVICE_IP to your actual device IP!')

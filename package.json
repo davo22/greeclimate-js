@@ -1,6 +1,6 @@
 {
   "name": "greeclimate-js",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "TypeScript library for controlling Gree-based mini-split air conditioning systems",
   "type": "module",
   "main": "./dist/index.js",
@@ -26,14 +26,20 @@
     "heat-pump",
     "mini-split",
     "smart-home",
-    "iot"
+    "iot",
+    "cloud-api",
+    "gree-cloud"
   ],
   "author": "",
   "license": "GPL-3.0",
   "engines": {
     "node": ">=18.0.0"
   },
+  "dependencies": {
+    "mqtt": "^5.11.0"
+  },
   "devDependencies": {
+    "@types/mqtt": "0.0.34",
     "@types/node": "25.0.9",
     "@typescript-eslint/eslint-plugin": "8.53.1",
     "@typescript-eslint/parser": "8.53.1",

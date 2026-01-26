@@ -3,18 +3,18 @@
  * Use this if discovery doesn't work
  */
 
-import { Device } from '../infrastructure/device/device.js'
+import { LocalDevice } from '../infrastructure/device/local-device.js'
 import { createDeviceInfo } from '../domain/device-info.js'
 import { Mode, TemperatureUnits } from '../domain/enums.js'
 
 async function main(): Promise<void> {
-  console.log('=== Direct Device Connection ===\n')
+  console.log('Direct connection to Gree local device...\n')
 
   // CHANGE THIS to your device's IP address
   // You can find it in:
   // - Gree+ app (device settings)
   // - Your router's connected devices list
-  const DEVICE_IP = '192.168.68.113' // <-- CHANGE THIS!
+  const DEVICE_IP = '192.168.XXX.XXX' // <-- CHANGE THIS!
 
   if (DEVICE_IP.includes('XXX')) {
     console.error('❌ Please edit this file and set DEVICE_IP to your actual device IP!')
@@ -22,7 +22,7 @@ async function main(): Promise<void> {
     console.log('1. Open Gree+ app')
     console.log('2. Go to device settings')
     console.log('3. Look for "Device Info" or "Network Info"')
-    console.log('4. Note the IP address (e.g., 192.168.68.50)')
+    console.log('4. Note the IP address (e.g., 192.168.0.50)')
     console.log('\nOr check your router for connected devices\n')
     process.exit(1)
   }
@@ -37,15 +37,14 @@ async function main(): Promise<void> {
     'My Gree AC'
   )
 
-  const device = new Device(deviceInfo, {
+  const device = new LocalDevice(deviceInfo, {
     timeout: 10000,
     bindTimeout: 10000,
   })
 
   // Event listeners
-  device.on('bound', (key) => {
-    console.log(`✓ Device bound successfully!`)
-    console.log(`  Encryption key: ${key}\n`)
+  device.on('connected', () => {
+    console.log(`✓ Device connected successfully!\n`)
   })
 
   device.on('stateUpdate', (state) => {
@@ -63,9 +62,9 @@ async function main(): Promise<void> {
   })
 
   try {
-    // Step 1: Bind to device
-    console.log('Step 1: Binding to device...')
-    await device.bind()
+    // Step 1: Connect to device (performs binding automatically)
+    console.log('Step 1: Connecting to device...')
+    await device.connect()
 
     // Step 2: Get current state
     console.log('Step 2: Fetching current state...')
@@ -90,7 +89,6 @@ async function main(): Promise<void> {
 
     console.log('\n✅ Success! Device is responding.')
     console.log('\nYou can now use this IP for future connections.')
-    console.log('Save the encryption key above for faster binding next time.')
   } catch (error) {
     console.error('\n❌ Connection failed:', error)
     console.log('\nTroubleshooting:')
@@ -101,7 +99,7 @@ async function main(): Promise<void> {
     console.log('5. Check if port 7000 is accessible')
     console.log('6. Verify device works in Gree+ app')
   } finally {
-    device.close()
+    await device.disconnect()
   }
 }
 

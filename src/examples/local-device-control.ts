@@ -1,10 +1,10 @@
 /**
  * Device control example
- * Discovers a device and controls it
+ * Discovers a device and controls it using LocalDevice
  */
 
 import { Discovery } from '../infrastructure/discovery.js'
-import { Device } from '../infrastructure/device/device.js'
+import { LocalDevice } from '../infrastructure/device/local-device.js'
 import { Mode, FanSpeed, TemperatureUnits } from '../domain/enums.js'
 
 async function main(): Promise<void> {
@@ -25,8 +25,8 @@ async function main(): Promise<void> {
 
   discovery.close()
 
-  // Create device instance
-  const device = new Device(deviceInfo)
+  // Create LocalDevice instance
+  const device = new LocalDevice(deviceInfo)
 
   // Listen for state updates
   device.on('stateUpdate', (state) => {
@@ -39,9 +39,9 @@ async function main(): Promise<void> {
     console.log()
   })
 
-  // Listen for binding
-  device.on('bound', (key) => {
-    console.log(`Device bound with key: ${key}\n`)
+  // Listen for connection
+  device.on('connected', () => {
+    console.log('Device connected!\n')
   })
 
   // Listen for errors
@@ -49,10 +49,12 @@ async function main(): Promise<void> {
     console.error('Device error:', error.message)
   })
 
+  throw new Error('Test123');
+
   try {
-    // Bind to device
-    console.log('Binding to device...')
-    await device.bind()
+    // Connect to device (performs binding automatically)
+    console.log('Connecting to device...')
+    await device.connect()
 
     // Get current state
     console.log('Fetching device state...')
@@ -79,7 +81,7 @@ async function main(): Promise<void> {
   } catch (error) {
     console.error('Error:', error)
   } finally {
-    device.close()
+    await device.disconnect()
     // Force exit to ensure process terminates
     setTimeout(() => process.exit(0), 100)
   }

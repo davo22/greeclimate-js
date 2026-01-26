@@ -1,7 +1,7 @@
 /**
  * Example: Control device via Gree Cloud MQTT
  *
- * This example demonstrates how to control a device using the high-level MqttDevice API.
+ * This example demonstrates how to control a device using the high-level CloudDevice API.
  * This is the recommended method for cloud-only devices.
  *
  * Usage:
@@ -21,7 +21,7 @@ import {
   type GreeCloudServer,
   GreeMqttClient,
   Mode,
-  MqttDevice,
+  CloudDevice,
 } from '../index.js'
 
 const USERNAME = process.env.GREE_USERNAME || ''
@@ -35,7 +35,7 @@ if (!USERNAME || !PASSWORD) {
 }
 
 async function main(): Promise<void> {
-  console.log('🔐 Connecting to Gree Cloud...')
+  console.log('🔐 Connecting to Gree Cloud (CloudDevice)...')
   console.log(`   Server: ${GREE_CLOUD_SERVERS[SERVER]}`)
   console.log(`   Username: ${USERNAME}\n`)
 
@@ -88,11 +88,12 @@ async function main(): Promise<void> {
     await mqttClient.connect()
     console.log('✅ Connected to MQTT broker\n')
 
-    // Step 4: Create high-level MqttDevice
-    const device = new MqttDevice(mqttClient, {
+    // Step 4: Create high-level CloudDevice
+    const device = new CloudDevice(mqttClient, {
       mac: targetDeviceInfo.mac,
       key: targetDeviceInfo.key,
       name: targetDeviceInfo.name,
+      // cipherVersion: 1, // Use 2 for AES-GCM if your device requires it
     })
 
     // Step 5: Listen for state updates
@@ -114,7 +115,7 @@ async function main(): Promise<void> {
       console.error('❌ Device error:', error)
     })
 
-    // Step 6: Connect to device
+    // Step 6: Connect to device (subscribes to MQTT topics)
     console.log('📡 Connecting to device...')
     await device.connect()
     console.log('✅ Connected to device\n')
@@ -126,19 +127,19 @@ async function main(): Promise<void> {
     // Wait for status
     await new Promise((resolve) => setTimeout(resolve, 3000))
 
-    // Step 8: Control device (each command waits for response before next)
-    console.log('🎛️  Sending commands (with response confirmation)...')
+    // Step 8: Control device using setState + pushStateUpdate pattern
+    console.log('🎛️  Sending commands...')
 
-    console.log('   1️⃣  Setting Mode to Cool...')
-
-    await device.setState({
+    device.setState({
       mode: Mode.Heat,
       targetTemperature: 21,
       power: false,
-      fanSpeed: FanSpeed.MediumLow,
-    });
+      fanSpeed: FanSpeed.High,
+    })
 
-    console.log('   ✅ All commands confirmed!')
+    await device.pushStateUpdate()
+
+    console.log('   ✅ All commands sent!')
     await new Promise((resolve) => setTimeout(resolve, 2000))
 
     // Step 9: Get final status

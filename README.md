@@ -472,7 +472,7 @@ enum VerticalSwing {
 
 See the [examples](./src/examples) directory for complete working examples:
 
-- [basic-discovery.ts](./src/examples/basic-discovery.ts) - Simple device discovery
+- [local-discovery.ts](./src/examples/basic-discovery.ts) - Local device discovery
 - [control-device.ts](./src/examples/control-device.ts) - Complete device control example
 - [event-driven.ts](./src/examples/event-driven.ts) - Event-driven reactive control
 - [direct-connection.ts](./src/examples/direct-connection.ts) - Direct connection when you know the device IP
@@ -486,7 +486,7 @@ See the [examples](./src/examples) directory for complete working examples:
 npm run build
 
 # Run an example
-npx tsx src/examples/basic-discovery.ts
+npx tsx src/examples/local-discovery.ts
 ```
 
 ## Architecture

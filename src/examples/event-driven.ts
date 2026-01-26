@@ -1,14 +1,14 @@
 /**
  * Event-driven example
- * Shows how to use EventEmitter pattern for reactive control
+ * Shows how to use EventEmitter pattern for reactive control with LocalDevice
  */
 
 import { Discovery } from '../infrastructure/discovery.js'
-import { Device } from '../infrastructure/device/device.js'
+import { LocalDevice } from '../infrastructure/device/local-device.js'
 import { Mode, TemperatureUnits } from '../domain/enums.js'
 
 async function main(): Promise<void> {
-  console.log('Event-driven Gree Climate Control\n')
+  console.log('Event-driven Gree Climate Control (LocalDevice)\n')
 
   // Setup discovery with event listeners
   const discovery = new Discovery()
@@ -16,11 +16,11 @@ async function main(): Promise<void> {
   discovery.on('deviceFound', async (deviceInfo) => {
     console.log(`✓ Discovered: ${deviceInfo.name} (${deviceInfo.ip})`)
 
-    // Create device and setup event listeners
-    const device = new Device(deviceInfo)
+    // Create LocalDevice and setup event listeners
+    const device = new LocalDevice(deviceInfo)
 
-    device.on('bound', (key) => {
-      console.log(`  → Bound with key: ${key.substring(0, 8)}...`)
+    device.on('connected', () => {
+      console.log(`  → Connected successfully`)
     })
 
     device.on('stateUpdate', (state) => {
@@ -32,8 +32,8 @@ async function main(): Promise<void> {
     })
 
     try {
-      // Bind and control
-      await device.bind()
+      // Connect and control
+      await device.connect()
       await device.updateState()
 
       // Example: Turn on and set to cool mode
@@ -57,14 +57,14 @@ async function main(): Promise<void> {
       }, 10000)
 
       // Cleanup after 30 seconds
-      setTimeout(() => {
+      setTimeout(async () => {
         clearInterval(interval)
-        device.close()
+        await device.disconnect()
         console.log(`  → Disconnected from ${deviceInfo.name}`)
       }, 30000)
     } catch (error) {
       console.error(`  ✗ Failed to control device: ${error}`)
-      device.close()
+      await device.disconnect()
     }
   })
 

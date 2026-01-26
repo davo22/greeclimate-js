@@ -14,7 +14,7 @@ import * as readline from 'node:readline/promises'
 import { stdin as input, stdout as output } from 'node:process'
 
 async function main(): Promise<void> {
-  console.log('=== Gree Cloud API - Device Discovery ===\n')
+  console.log('Starting Gree cloud device discovery...\n')
 
   const rl = readline.createInterface({ input, output })
 
@@ -26,9 +26,9 @@ async function main(): Promise<void> {
     })
     console.log()
 
-    const serverName = 'Europe'; //await rl.question('Enter server name (e.g., "Europe"): ')
-    const username = process.env.GREE_USERNAME || ''; //await rl.question('Enter your Gree+ username (email): ')
-    const password = process.env.GREE_PASSWORD || ''; //await rl.question('Enter your Gree+ password: ')
+    const serverName = await rl.question('Enter server name (e.g., "Europe"): ')
+    const username = await rl.question('Enter your Gree+ username (email): ')
+    const password = await rl.question('Enter your Gree+ password: ')
 
     if (!username || !password) {
       console.error('❌ Error: GREE_USERNAME and GREE_PASSWORD environment variables are required')
@@ -59,44 +59,19 @@ async function main(): Promise<void> {
 
     // Get devices from all homes
     console.log('\nFetching devices...')
-    const allDevices = await api.getAllDevices()
-    console.log(`✓ Found ${allDevices.length} device(s)`)
+    const devices = await api.getAllDevices()
 
-    // Display results
-    console.log('\n' + '='.repeat(60))
-    console.log('DEVICES FOUND:')
-    console.log('='.repeat(60))
 
-    for (const device of allDevices) {
-      console.log(`\n📱 ${device.name}`)
-      console.log(`   MAC:     ${device.mac}`)
-      console.log(`   Key:     ${device.key}`)
-      if (device.model) console.log(`   Model:   ${device.model}`)
-      if (device.version) console.log(`   Version: ${device.version}`)
+    for (const deviceInfo of devices) {
+      console.log('✓ Device found:')
+      console.log(`  Name: ${deviceInfo.name}`)
+      console.log(`  MAC: ${deviceInfo.mac}`)
+      if (deviceInfo.model) console.log(`  Model: ${deviceInfo.model}`)
+      if (deviceInfo.version) console.log(`  Version: ${deviceInfo.version}`)
+      console.log()
     }
 
-    console.log('\n' + '='.repeat(60))
-    console.log('\n✓ You can now use these MAC addresses and keys with CloudDevice!')
-    console.log('\nExample:')
-    console.log(`
-import { CloudDevice } from 'greeclimate-js'
-
-const device = CloudDevice.create({
-  ip: '192.168.1.XXX',  // Get from your router
-  mac: '${allDevices[0]?.mac ?? 'YOUR_MAC'}',
-  key: '${allDevices[0]?.key ?? 'YOUR_KEY'}',
-  name: '${allDevices[0]?.name ?? 'My AC'}',
-})
-
-await device.connect()
-device.setState({ power: true, targetTemperature: 24 })
-await device.pushStateUpdate()
-`)
-  } catch (error) {
-    console.error('\n❌ Error:', error)
-    if (error instanceof Error) {
-      console.error('Message:', error.message)
-    }
+    console.log(`\nDiscovery complete. Found ${devices.length} device(s).`)
   } finally {
     rl.close()
   }

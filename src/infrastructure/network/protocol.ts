@@ -57,15 +57,18 @@ export abstract class UdpProtocol extends EventEmitter {
       const socket = createSocket('udp4')
 
       socket.on('error', (err) => {
+        console.log('err', err);
         this.emit('error', new NetworkError(`Socket error: ${err.message}`))
         reject(err)
       })
 
       socket.on('message', (msg, rinfo) => {
+        console.log('err', msg, rinfo);
         this.handleIncomingMessage(msg, rinfo)
       })
 
       socket.on('listening', () => {
+        console.log('listening');
         try {
           if (options?.broadcast) {
             socket.setBroadcast(true)

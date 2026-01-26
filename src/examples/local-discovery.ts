@@ -6,7 +6,7 @@
 import { Discovery } from '../infrastructure/discovery.js'
 
 async function main(): Promise<void> {
-  console.log('Starting Gree device discovery...\n')
+  console.log('Starting Gree local device discovery...\n')
 
   const discovery = new Discovery({ timeout: 5000 })
 
@@ -42,7 +42,7 @@ async function main(): Promise<void> {
 
   // Clean up
   discovery.close()
-  
+
   // Force exit
   setTimeout(() => process.exit(0), 100)
 }
